@@ -1,0 +1,13 @@
+cat << EOF > .gitignore
+# Visual Studio
+.vs/
+x64/
+Debug/
+Release/
+
+# Cache / DB
+*.suo
+*.VC.db
+*.VC.opendb
+*.vsidx
+EOF
