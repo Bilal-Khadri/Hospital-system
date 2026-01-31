@@ -1,15 +1,19 @@
 #include <iostream>
 using  namespace std;
 
+const int MAX_SPECIALIZATION = 20;
+const int MAX_QUEUE = 5;
 
-string PatientsNames[20][5];
-bool Statis[20][5];
-int cntr[20]{ 0 };
+
+string PatientsNames[MAX_SPECIALIZATION][MAX_QUEUE];
+int Status[MAX_SPECIALIZATION][MAX_QUEUE];
+int Spec_cntr[MAX_SPECIALIZATION]{ 0 };
 
 
 int menu() {
 
 	int choice;
+	
 	cout << "*********************" << endl;
 	cout << "1)Add new patient \n";
 	cout << "2)Print all patients \n";
@@ -18,30 +22,56 @@ int menu() {
 	cout << "*********************" << endl;
 	cout << "Enter choice : ";
 	cin >> choice;
-	if (choice > 4)
+	if (!(1 <= choice && choice <= 4))
+	{
 		do {
 			cout << "\n------------------------------------\n";
 			cout << "Wrong choice ! Enter agin : "; cin >> choice;
 			cout << "------------------------------------\n";
 
-		} while (choice > 4);
+		} while (!(1 <= choice && choice <= 4));
+	}
 	return choice;
+}
+
+void ShiftLeft(int specialization, string name_specialization[], int status[]) {
+
+	int len = Spec_cntr[specialization];
+
+	for (int i = 1; i < len; i++) {
+
+		name_specialization[i - 1] = name_specialization[i];
+		status[i - 1] = status[i];
+
+	}Spec_cntr[specialization]--;
+}
+
+void ShiftRight(int specialization,string name_specialization[],int status[]) {
+
+	int len = Spec_cntr[specialization];
+
+	for (int i = len-1; i >=0 ; i--) {
+
+		name_specialization[i+1] = name_specialization[i];
+		status[i+1] = status[i];
+
+	}Spec_cntr[specialization]++;
 }
 
 void AddNewPatient() {
 
 	int specialization;
 	string name;
-	bool statis;
+	int status;
+
 	cout << "\n-------------------------------------------\n";
 	cout << "Enter Specialization / Name / statis : \n";
-	cout << "-------------------------------------------\n";
 
-	cin >> specialization;
+	cin >> specialization >> name >> status;
 
 	specialization--;
 
-	if (cntr[specialization] == 5)
+	if (Spec_cntr[specialization] == MAX_QUEUE)
 	{
 		cout << "\n-------------------------------------------\n";
 		cout << "Sorry we can't add more patients for this specialization ! \n";
@@ -49,34 +79,45 @@ void AddNewPatient() {
 
 		return;
 	}
-	cin >> name;
-	PatientsNames[specialization][cntr[specialization]] = name;
+	else {
+		if (status == 1 && Spec_cntr[specialization] > 0) {
+			ShiftRight(specialization, PatientsNames[specialization], Status[specialization]);
+			PatientsNames[specialization][0] = name;
+			Status[specialization][0] = status;
+		}
 
-	cin >> statis;
-	Statis[specialization][cntr[specialization]] = statis;
+		else {
+			int idx = Spec_cntr[specialization];
+			PatientsNames[specialization][idx] = name;
+			Status[specialization][idx] = status;
+			Spec_cntr[specialization]++;
+		}
+	}
+}
 
-	cntr[specialization]++;
+void PrintPatient(int specialization,string name_spec[],int status[]) {
+
+	int len = Spec_cntr[specialization];
+	if (len == 0)
+		return;
+
+	cout << "\n-------------------------------------------\n";
+	cout << "There are " << len << " patient(s) in specialization " << specialization + 1 << " :" << endl;
+	cout << "-------------------------------------------\n";
+
+	for (int i = 0; i < len;i++) {
+		
+		cout << name_spec[i] << "   ";
+		(Status[i] ? cout << "Urgent \n" : cout << "Regular\n");
+		cout << "\n";
+	}
 }
 
 void PrintAllPatients() {
 
-	for (int i = 0; i < 20; i++) {
-		if (cntr[i])
-		{
-			cout << "\n-------------------------------------------\n";
-			cout << "There are " << cntr[i] << "patient(s) in specialization " << i + 1 << " :" << endl;
-			cout << "-------------------------------------------\n";
-		}
-		for (int j = 0; j < 5; j++) {
-			if (PatientsNames[i][j] != "")
-				if (Statis[i][j] == 1)
-					cout << PatientsNames[i][j] << "  " << "Urgent" << endl;
-		}
-		for (int j = 0; j < 5; j++) {
-			if (PatientsNames[i][j] != "")
-				if (Statis[i][j] == 0)
-					cout << PatientsNames[i][j] << "  " << "Regular" << endl;
-		}
+	for (int spec = 0; spec < MAX_SPECIALIZATION; spec++) {
+	
+		PrintPatient(spec, PatientsNames[spec], Status[spec]);
 	}
 	cout << "\n-------------------------------------------\n";
 }
@@ -89,38 +130,23 @@ void GetNextPatients() {
 
 	specialization--;
 
-	if (cntr[specialization] != 0)
-	{
-		for (int i = 0; i < 5; i++) {
+		if (!Spec_cntr[specialization]) {
 
-			if (Statis[specialization][i] == 1)
-			{
-				cout << "\n-------------------------------------------\n";
-				cout << PatientsNames[specialization][i] << " please go to the Dr " << endl;
-				cout << "-------------------------------------------\n";
-				PatientsNames[specialization][i] = "";
-				Statis[specialization][i] = 0;
-				cntr[specialization]--;
-				break;
-			}
-			else
-			{
-				cout << "\n-------------------------------------------\n";
-				cout << PatientsNames[specialization][i] << " please go to the Dr " << endl;
-				cout << "-------------------------------------------\n";
-				PatientsNames[specialization][i] = "";
-				Statis[specialization][i] = 0;
-				cntr[specialization]--;
-				break;
-			}
+			cout << "\n-------------------------------------------\n";
+			cout << "No patients at the moment " << endl;
+			cout << "-------------------------------------------\n";
 		}
-	}
-	else {
-		cout << "\n-------------------------------------------\n";
-		cout << "No patients at the moment " << endl;
-		cout << "-------------------------------------------\n";
-	}
+		else
+		{
+			cout << "\n-------------------------------------------\n";
+			cout << PatientsNames[specialization][0]<< " please go to the Dr " << endl;
+			cout << "-------------------------------------------\n";
+
+			ShiftLeft(specialization,PatientsNames[specialization],Status[specialization]);
+			return;
+		}
 }
+
 int RunSystem() {
 
 	while (1) {
@@ -148,4 +174,5 @@ int main() {
 	RunSystem();
 
 	return 0;
+
 }
