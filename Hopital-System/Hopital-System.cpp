@@ -52,8 +52,8 @@ void ShiftRight(int specialization,string name_specialization[],int status[]) {
 
 	for (int i = len-1; i >=0 ; i--) {
 
-		name_specialization[i+1] = name_specialization[i];
-		status[i+1] = status[i];
+		name_specialization[i + 1] = name_specialization[i];
+		status[i + 1] = status[i];
 
 	}Spec_cntr[specialization]++;
 }
